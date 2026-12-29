@@ -1,0 +1,89 @@
+<div class="title-row">
+  <div>
+    <h2 class="page-title">Students</h2>
+    <p class="page-subtitle">Permanent student master records for the Automobile Engineering batch.</p>
+  </div>
+  <button class="action" type="button" (click)="openAdd()">+ Add student</button>
+</div>
+
+<section class="panel toolbar">
+  <div class="search-wrap">
+    <span>⌕</span>
+    <input [(ngModel)]="query" placeholder="Search admission no, name, roll, phone or guardian" />
+  </div>
+  <div class="record-count">{{ students.length }} record{{ students.length === 1 ? '' : 's' }}</div>
+</section>
+
+<section class="panel list-panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ADMISSION NO.</th>
+          <th>STUDENT</th>
+          <th>ROLL</th>
+          <th>ENTRY SEM.</th>
+          <th>BRANCH</th>
+          <th>STATUS</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let student of students">
+          <td><b>{{ student.admissionNo }}</b></td>
+          <td>
+            <div class="student-cell">
+              <span class="avatar">{{ student.name.charAt(0) }}</span>
+              <div><b>{{ student.name }}</b><small>{{ student.phone || 'No phone' }}</small></div>
+            </div>
+          </td>
+          <td>{{ student.roll || '—' }}</td>
+          <td>{{ student.entrySemester }}</td>
+          <td>{{ student.branch }}</td>
+          <td><span class="status" [class.inactive]="student.status === 'Inactive'">{{ student.status }}</span></td>
+          <td class="actions"><button type="button" (click)="openEdit(student)">Edit</button><button type="button" class="danger" (click)="remove(student)">Delete</button></td>
+        </tr>
+        <tr *ngIf="students.length === 0"><td colspan="7" class="empty">No student master records found.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="overlay" *ngIf="showForm" (click)="closeForm()">
+  <section class="dialog" (click)="$event.stopPropagation()">
+    <div class="dialog-head">
+      <div><h3>{{ editing ? 'Edit student' : 'Add student' }}</h3><p>Student Master · Permanent record</p></div>
+      <button class="close" type="button" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="save()">
+      <div class="section-label">Identity & admission</div>
+      <div class="form-grid three">
+        <label>Admission No.<input [(ngModel)]="draft.admissionNo" name="admissionNo" required /></label>
+        <label>Name<input [(ngModel)]="draft.name" name="name" required /></label>
+        <label>Roll<input [(ngModel)]="draft.roll" name="roll" /></label>
+        <label>Status<select [(ngModel)]="draft.status" name="status"><option>Active</option><option>Inactive</option></select></label>
+        <label>Entry Semester<select [(ngModel)]="draft.entrySemester" name="entrySemester"><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option></select></label>
+        <label>Branch<input [(ngModel)]="draft.branch" name="branch" /></label>
+        <label>Quota<input [(ngModel)]="draft.quota" name="quota" /></label>
+        <label>Admission Route<input [(ngModel)]="draft.admissionRoute" name="admissionRoute" /></label>
+        <label>Entry Type<input [(ngModel)]="draft.entryType" name="entryType" /></label>
+      </div>
+
+      <div class="section-label">Personal & contact</div>
+      <div class="form-grid three">
+        <label>Gender<select [(ngModel)]="draft.gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+        <label>Date of Birth<input type="date" [(ngModel)]="draft.dob" name="dob" /></label>
+        <label>Phone<input type="tel" [(ngModel)]="draft.phone" name="phone" /></label>
+        <label>Admission Date<input type="date" [(ngModel)]="draft.admissionDate" name="admissionDate" /></label>
+        <label>Guardian<input [(ngModel)]="draft.guardian" name="guardian" /></label>
+        <label>Guardian Phone<input type="tel" [(ngModel)]="draft.guardianPhone" name="guardianPhone" /></label>
+        <label class="wide">Address<textarea [(ngModel)]="draft.address" name="address" rows="2"></textarea></label>
+        <label class="wide">Remarks<textarea [(ngModel)]="draft.remarks" name="remarks" rows="2"></textarea></label>
+      </div>
+
+      <div class="notice"><b>Master record rule:</b> Batch/Cohort and Current Semester are intentionally not stored in Student Master.</div>
+      <div class="form-actions"><button type="button" class="secondary" (click)="closeForm()">Cancel</button><button class="action" type="submit">{{ editing ? 'Save changes' : 'Create student' }}</button></div>
+    </form>
+  </section>
+</div>
